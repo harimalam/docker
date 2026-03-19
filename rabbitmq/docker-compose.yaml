@@ -1,0 +1,28 @@
+services:
+  rabbitmq:
+    image: rabbitmq:4.2-management-alpine
+    container_name: rabbitmq
+    restart: unless-stopped
+
+    ports:
+      - "5672:5672"       # AMQP (clients like gRPC connect here)
+      - "15672:15672"     # Management web UI
+
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-guest}
+
+    networks:
+      - messaging-net
+
+    healthcheck:
+      test: ["CMD-SHELL", "rabbitmqctl status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+networks:
+  messaging-net:
+    name: messaging-net
+    external: true

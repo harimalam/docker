@@ -1,0 +1,30 @@
+services:
+  dockge:
+    image: louislam/dockge:1
+    restart: unless-stopped
+
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${DOCKGE_STACKS_DIR}:${DOCKGE_STACKS_DIR}
+      - dockge-data:/app/data
+
+    environment:
+      - DOCKGE_STACKS_DIR=${DOCKGE_STACKS_DIR}
+
+    networks:
+      - proxy
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dockge.rule=Host(`${DOCKGE_DOMAIN}`)"
+      - "traefik.http.routers.dockge.entrypoints=web"
+      - "traefik.http.services.dockge.loadbalancer.server.port=5001"
+
+volumes:
+  dockge-data:
+    name: dockge-data
+
+networks:
+  proxy:
+    name: proxy-net
+    external: true

@@ -1,0 +1,40 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    restart: unless-stopped
+
+    volumes:
+      - vaultwarden-data:/data
+
+    environment:
+      DOMAIN: https://${DOMAIN}
+      ADMIN_TOKEN: ${VW_ADMIN_TOKEN}
+      SIGNUPS_ALLOWED: ${VW_SIGNUPS_ALLOWED}
+      WEBSOCKET_ENABLED: ${VW_WEBSOCKET_ENABLED}
+      LOG_LEVEL: ${VW_LOG_LEVEL}
+      TZ: ${TZ}
+
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.vaultwarden.entrypoints=web"
+      - "traefik.http.services.vaultwarden.loadbalancer.server.port=80"
+
+    networks:
+      - proxy
+
+volumes:
+  vaultwarden-data:
+    name: vaultwarden-data
+
+networks:
+  proxy:
+    name: proxy-net
+    external: true
